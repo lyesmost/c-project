@@ -81,8 +81,24 @@ void hanoiTowers(Stack *A, Stack *B, Stack *C, int n){
     
 }
 
+void moveDisk(Stack *source, Stack *destination){
+    int disk = pop(source);
+    push(destination, disk);
+    
+}
+
 
 int main(){
+
+    Stack A, B, C;
+    int n;
+    printf("Enter the number of disks: ");
+    scanf("%d", &n);
+
+    hanoiTowers(&A, &B, &C, n);
+    printStack(&A);
+    printStack(&B);
+    printStack(&C);
     
     
     return 0;
