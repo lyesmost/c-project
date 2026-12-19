@@ -86,12 +86,6 @@ void hanoiTowers(Stack *A, Stack *B, Stack *C, int n){
     }
     
 }
-
-void moveDisk(Stack *source, Stack *destination){
-    int disk = pop(source);
-    push(destination, disk);
-    
-}
 bool legalMove(Stack *source, Stack *destination){
     if (isEmpty(source))
     {
@@ -107,6 +101,38 @@ bool legalMove(Stack *source, Stack *destination){
     
 }
 
+void moveDisk(Stack *source, Stack *destination){
+    if (legalMove(source, destination))
+    {
+        int disk = pop(source);
+        push(destination, disk);
+    }else
+    {
+        printf("Illegal move");
+    }
+    
+}
+
+void initializeTower(Stack *A, int n){
+    for (int i = n; i < 1; i--)
+    {
+        push(A, i);
+    }
+    
+}
+
+void moveBetween(Stack *s1, Stack *s2){
+    if (legalMove(s1, s2))
+    {
+        moveDisk(s1, s2);
+    }else if (legalMove(s2, s1))
+    {
+        moveDisk(s2, s1);
+    }
+    
+    
+}
+
 
 int main(){
 
@@ -116,9 +142,7 @@ int main(){
     scanf("%d", &n);
 
     hanoiTowers(&A, &B, &C, n);
-    moveDisk(&A, &B);
-
-    moveDisk(&A, &B);
+    moveBetween(&A, &C);
     printStack(&A);
     printStack(&B);
     printStack(&C);
