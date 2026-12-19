@@ -121,16 +121,40 @@ void initializeTower(Stack *A, int n){
     
 }
 
-void moveBetween(Stack *s1, Stack *s2){
+void moveBetween(Stack *s1, Stack *s2, Stack *A, Stack *B, Stack *C ,char rod1, char rod2){
     if (legalMove(s1, s2))
     {
+        printf("Moved disk %d from rod %c to rod %c\n", peek(s1), rod1, rod2);
         moveDisk(s1, s2);
+
     }else if (legalMove(s2, s1))
     {
+        printf("Moved disk %d from rod %c to rod %c\n", peek(s2), rod2, rod1);
         moveDisk(s2, s1);
     }
+
+    printf("\nState of the rods\n");
+    printf("Rod A: ");
+    printStack(A);
+    printf("Rod B: ");
+    printStack(B);
+    printf("Rod C: ");
+    printStack(C);
     
     
+}
+
+void hanoiRecursive(int n, Stack *A, Stack *B, Stack *C, char name1, char name2, char name3){
+    if (n == 1)
+    {
+        moveBetween(A, C, A, B, C, name1, name3);
+        return;
+    }
+    hanoiRecursive(n-1, A, C, B, name1, name3, name2);
+    moveBetween(A, C, A, B, C, name1, name3);
+    hanoiRecursive(n-1, B, A, C, name2, name1, name3);
+    
+
 }
 
 
@@ -142,7 +166,7 @@ int main(){
     scanf("%d", &n);
 
     hanoiTowers(&A, &B, &C, n);
-    moveBetween(&A, &C);
+    hanoiRecursive(n, &A, &B, &C, 'A', 'B', 'C');
     printStack(&A);
     printStack(&B);
     printStack(&C);
