@@ -13,8 +13,6 @@ typedef struct
     Node* top;
 }Stack;
 
-//initstack()
-
 void initStack(Stack *s){
     s->top = NULL;
 }
@@ -53,6 +51,14 @@ int pop(Stack *s){
     
 }
 
+int peek(Stack *s){
+    if (isEmpty(s))
+    {
+        return -1;
+    }
+    return s->top->data;
+}
+
 
 void printStack(Stack *s){
     Node* curr = s->top;
@@ -86,6 +92,20 @@ void moveDisk(Stack *source, Stack *destination){
     push(destination, disk);
     
 }
+bool legalMove(Stack *source, Stack *destination){
+    if (isEmpty(source))
+    {
+        return false;
+    }
+    if(isEmpty(destination)){
+        return true;
+    }
+    if (peek(source) < peek(destination)){
+        return true;
+    }
+    return false;
+    
+}
 
 
 int main(){
@@ -96,6 +116,9 @@ int main(){
     scanf("%d", &n);
 
     hanoiTowers(&A, &B, &C, n);
+    moveDisk(&A, &B);
+
+    moveDisk(&A, &B);
     printStack(&A);
     printStack(&B);
     printStack(&C);
