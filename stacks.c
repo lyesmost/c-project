@@ -68,6 +68,19 @@ void printStack(Stack *s){
 
 }
 
+void hanoiTowers(Stack *A, Stack *B, Stack *C, int n){
+
+    initStack(A);
+    initStack(B);
+    initStack(C);
+
+    for (int i = n; i >= 1; i--)
+    {
+        push(A, i);
+    }
+    
+}
+
 
 int main(){
     
