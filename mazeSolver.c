@@ -13,22 +13,58 @@ int solve(int row, int col)
     {
         return 0;
     }
-    for (int i = 0; i < 4; i++)
+    if (maze[row][col] != 0)
     {
-        for (int j = 0; j < 4; j++)
-        {
-            if (maze[i][j] != 0)
-            {
-                return 0;
-            }
-        }
+        return 0;
     }
-
     maze[row][col] = 2;
+    if (row == N - 1 && col == N - 1)
+        return 1;
 
-}
-int main()
-{
-
+    if (solve(row - 1, col))
+        return 1;
+    if (solve(row + 1, col))
+        return 1;
+    if (solve(row, col - 1))
+        return 1;
+    if (solve(row, col + 1))
+        return 1;
+    maze[row][col] = 0;
     return 0;
 }
+
+void displayMaze()
+{
+    for (int i = 0; i < N; i++)
+    {
+        for (int j = 0; j < N; j++)
+        {
+            if (maze[i][j] == 1)
+            {
+                printf("# ");
+            }
+            else if (maze[i][j] == 2)
+            {
+                printf("* ");
+            }
+            else
+            {
+                printf(". ");
+            }
+        }
+        printf("\n");
+    }
+
+    int main()
+    {
+        if (solve(0, 0))
+        {
+            printf("path found!\n");
+        }
+        else
+        {
+            printf("No path!\n");
+        }
+
+        return 0;
+    }
