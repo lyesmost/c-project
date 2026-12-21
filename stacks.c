@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <stdbool.h>
 #include <math.h>
 
@@ -192,6 +193,38 @@ void hanoiIterative(int n, Stack *A, Stack *B, Stack *C, char name1, char name2,
     }
 }
 
+void displayRods(Stack *A, Stack *B, Stack *C, int n)
+{
+    int width = 2 * n + 1;
+    int diskWidth = 2 * disk;
+    int left = (width - disk);
+    int right;
+    Stack *rods[3] = {A, B, C};
+    for (int i = 0; i < 3; i++)
+    {
+        int count = 0;
+        Node *current = rods[i]->top;
+        while (current != NULL)
+        {
+            count++;
+            current = current->next;
+        }
+        int disks[count];
+        current = rods[i]->top;
+        int j = 0;
+        while (current != NULL)
+        {
+            disks[j] = current->data;
+            j++;
+            current = current->next;
+        }
+        for (int i = count - 1; i >= 0; i--)
+        {
+            displayDisk(disks[i]);
+        }
+    }
+}
+
 int main()
 {
 
@@ -201,10 +234,13 @@ int main()
     scanf("%d", &n);
 
     hanoiTowers(&A, &B, &C, n);
-    hanoiRecursive(n, &A, &B, &C, 'A', 'B', 'C');
+
+    displayRods(&A, &B, &C, n);
+    /*hanoiRecursive(n, &A, &B, &C, 'A', 'B', 'C');
     printStack(&A);
     printStack(&B);
-    printStack(&C);
+    printStack(&C);*/
 
     return 0;
 }
+
