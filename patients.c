@@ -90,7 +90,7 @@ void displayQueues(queue q[]){
 int treat(queue q[], int show){
     for (int i = 0; i < 3; i++)
     {
-        if (isEmpty(&q[i]))
+        if (!isEmpty(&q[i]))
         {
             patient p = dequeue(&q[i]);
             if (show)
@@ -134,7 +134,7 @@ double measure(int n, int recursive, clock_t programStart){
             }else{
                 treatAllIterative(q, 0);
             }
-            if ((double) (clock() - programStart() / CLOCKS_PER_SEC > LIMIT))
+            if ((double) (clock() - programStart) / CLOCKS_PER_SEC > LIMIT)
             {
                 printf("Execution time exceeded 10 minutes. Terminating process \n");
                 exit(0);
@@ -170,12 +170,6 @@ int main(){
         printf("%-4d %.9f      %.9f\n", n, measure(n, 1, programStart), measure(n, 0, programStart));
     }
     return 0;
-    
-    
-    
-
-
-
 
 }
 

@@ -3,6 +3,8 @@
 #include <stdbool.h>
 #include <math.h>
 
+int showDisplay = 0;
+
 typedef struct Node
 {
     int data;
@@ -127,6 +129,10 @@ void initializeTower(Stack *A, int n)
         push(A, i);
     }
 }
+int nDisks = 0;
+Stack *realA, *realB, *realC;
+
+void displayRods(Stack *A, Stack *B, Stack *C, int n);
 
 void moveBetween(Stack *s1, Stack *s2, Stack *A, Stack *B, Stack *C, char rod1, char rod2)
 {
@@ -141,13 +147,19 @@ void moveBetween(Stack *s1, Stack *s2, Stack *A, Stack *B, Stack *C, char rod1, 
         moveDisk(s2, s1);
     }
 
-    printf("\nState of the rods\n");
+    if (showDisplay)
+    {
+        displayRods(realA, realB, realC, nDisks);
+    }
+    
+
+    /*printf("\nState of the rods\n");
     printf("Rod A: ");
     printStack(A);
     printf("Rod B: ");
     printStack(B);
     printf("Rod C: ");
-    printStack(C);
+    printStack(C);*/
 }
 
 void hanoiRecursive(int n, Stack *A, Stack *B, Stack *C, char name1, char name2, char name3)
@@ -195,34 +207,45 @@ void hanoiIterative(int n, Stack *A, Stack *B, Stack *C, char name1, char name2,
 
 void displayRods(Stack *A, Stack *B, Stack *C, int n)
 {
-    int width = 2 * n + 1;
-    int diskWidth = 2 * disk;
-    int left = (width - disk);
-    int right;
     Stack *rods[3] = {A, B, C};
+
+    for (int row = n; row >= 1; row--)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            int count = 0;
+            for (Node *c = rods[i]->top; c != NULL; c= c->next)
+            {
+                count++;
+            }
+            int disk = 0;
+            if (count >= row)
+            {
+                Node *current = rods[i]->top;
+                for (int k = count; k > row; k--)
+                    current = current->next;
+                disk = current->data;
+            }
+
+            int space = n - disk;
+            printf("%*s", space, "");
+            if (disk == 0)
+            {
+                printf("|");
+            }else{
+                displayDisk(disk);
+            }
+            printf("%*s  ", space, ""); 
+        }
+        printf("\n");   
+    }
     for (int i = 0; i < 3; i++)
     {
-        int count = 0;
-        Node *current = rods[i]->top;
-        while (current != NULL)
-        {
-            count++;
-            current = current->next;
-        }
-        int disks[count];
-        current = rods[i]->top;
-        int j = 0;
-        while (current != NULL)
-        {
-            disks[j] = current->data;
-            j++;
-            current = current->next;
-        }
-        for (int i = count - 1; i >= 0; i--)
-        {
-            displayDisk(disks[i]);
-        }
+        printf("%*s%c%*s  ", n, "", 'A' + i, n, "");
     }
+    printf("\n\n");
+    
+    
 }
 
 int main()
@@ -232,14 +255,24 @@ int main()
     int n;
     printf("Enter the number of disks: ");
     scanf("%d", &n);
+    printf("Enable display? (1 = yes, 0 = no): ");
+    scanf("%d", &showDisplay);
 
     hanoiTowers(&A, &B, &C, n);
+    realA = &A;
+    realB = &B;
+    realC = &C;
+    nDisks = n;
 
-    displayRods(&A, &B, &C, n);
-    /*hanoiRecursive(n, &A, &B, &C, 'A', 'B', 'C');
-    printStack(&A);
-    printStack(&B);
-    printStack(&C);*/
+    if (showDisplay)
+    {
+        displayRods(&A, &B, &C, n);
+    }
+    //displayRods(&A, &B, &C, n);
+    hanoiRecursive(n, &A, &B, &C, 'A', 'B', 'C');
+    //printStack(&A);
+    //printStack(&B);
+    //printStack(&C);
 
     return 0;
 }
