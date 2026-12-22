@@ -2,6 +2,9 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <math.h>
+#include <time.h>
+
+int quiet = 0;
 
 int showDisplay = 0;
 
@@ -151,7 +154,6 @@ void moveBetween(Stack *s1, Stack *s2, Stack *A, Stack *B, Stack *C, char rod1, 
     {
         displayRods(realA, realB, realC, nDisks);
     }
-    
 
     /*printf("\nState of the rods\n");
     printf("Rod A: ");
@@ -189,18 +191,36 @@ void hanoiIterative(int n, Stack *A, Stack *B, Stack *C, char name1, char name2,
     {
         for (int i = 0; i < pow(2, n) - 1; i++)
         {
-            moveDisk(A, B);
-            moveDisk(A, C);
-            moveDisk(B, C);
+            if (i % 3 == 0)
+            {
+                moveBetween(A, B, A, B, C, name1, name2);
+            }
+            else if (i % 3 == 1)
+            {
+                moveBetween(A, C, A, B, C, name1, name3);
+            }
+            else
+            {
+                moveBetween(B, C, A, B, C, name2, name3);
+            }
         }
     }
     else
     {
         for (int i = 0; i < pow(2, n) - 1; i++)
         {
-            moveDisk(A, C);
-            moveDisk(A, B);
-            moveDisk(B, C);
+            if (i % 3 == 0)
+            {
+                moveBetween(A, C, A, B, C, name1, name3);
+            }
+            else if (i % 3 == 1)
+            {
+                moveBetween(A, B, A, B, C, name1, name2);
+            }
+            else
+            {
+                moveBetween(B, C, A, B, C, name2, name3);
+            }
         }
     }
 }
@@ -214,7 +234,7 @@ void displayRods(Stack *A, Stack *B, Stack *C, int n)
         for (int i = 0; i < 3; i++)
         {
             int count = 0;
-            for (Node *c = rods[i]->top; c != NULL; c= c->next)
+            for (Node *c = rods[i]->top; c != NULL; c = c->next)
             {
                 count++;
             }
@@ -232,20 +252,57 @@ void displayRods(Stack *A, Stack *B, Stack *C, int n)
             if (disk == 0)
             {
                 printf("|");
-            }else{
+            }
+            else
+            {
                 displayDisk(disk);
             }
-            printf("%*s  ", space, ""); 
+            printf("%*s  ", space, "");
         }
-        printf("\n");   
+        printf("\n");
     }
     for (int i = 0; i < 3; i++)
     {
         printf("%*s%c%*s  ", n, "", 'A' + i, n, "");
     }
     printf("\n\n");
-    
-    
+}
+
+double measure(int n, int recursive)
+{
+    Stack A, B, C;
+    initStack(&A);
+    initStack(&B);
+    initStack(&C);
+
+    clock_t start = clock();
+    for (int r = 0; r < 10000; r++)
+    {
+        for (int i = 0; i >= 1; i--)
+        {
+            push(&A, i);
+        }
+
+        if (recursive)
+        {
+            hanoiRecursive(n, &A, &B, &C, 'A', 'B', 'C');
+        }
+        else
+        {
+            hanoiIterative(n, &A, &B, &C, 'A', 'B', 'C');
+        }
+        while (!isEmpty(&B))
+            pop(&B);
+        while (!isEmpty(&C))
+            pop(&C);
+
+        if ((double)(clock() - start) / CLOCKS_PER_SEC > 600)
+        {
+            printf("Execution time exceeded 10 minutes. Terminating process.\n");
+            exit(0);
+        }
+    }
+    return (double)(clock() - start) / CLOCKS_PER_SEC / 10000;
 }
 
 int main()
@@ -268,12 +325,20 @@ int main()
     {
         displayRods(&A, &B, &C, n);
     }
-    //displayRods(&A, &B, &C, n);
+    // displayRods(&A, &B, &C, n);
     hanoiRecursive(n, &A, &B, &C, 'A', 'B', 'C');
-    //printStack(&A);
-    //printStack(&B);
-    //printStack(&C);
 
+    printf("\n--- Iterative ---\n\n");
+
+    hanoiTowers(&A, &B, &C, n);
+    hanoiIterative(n, &A, &B, &C, 'A', 'B', 'C');
+    // printStack(&A);
+    // printStack(&B);
+    // printStack(&C);
+    quiet = 1;
+    showDisplay = 0;
+    printf("\nn    recursive (s)    iterative (s)\n");
+    for (int n = 3; n <= 11; n++)
+        printf("%-4d %.9f      %.9f\n", n, measure(n, 1), measure(n, 0));
     return 0;
 }
-
